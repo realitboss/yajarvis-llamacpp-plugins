@@ -148,7 +148,6 @@ struct LlamaCppPlugin {
     config: Arc<RwLock<Config>>,
     client: Client,
 }
-
 fn strip_thinking(text: &str) -> String {
     let mut result = text.to_string();
     while let Some(start) = result.find("<think>") {
@@ -206,6 +205,7 @@ fn is_complex_query(user_text: &str, cfg: &Config) -> bool {
 
     false
 }
+
 fn build_route_chain(messages: &[Value], cfg: &Config) -> Vec<Target> {
     let has_fast = !cfg.fast.url.is_empty();
     let has_smart = !cfg.smart.url.is_empty();
@@ -283,7 +283,6 @@ async fn check_one_server(client: &Client, target: &Target) -> Option<String> {
         Err(e) => Some(format!("{}: недоступен ({})", target.tag, e)),
     }
 }
-
 async fn send_to_target(
     client: &Client,
     target: &Target,
@@ -304,7 +303,7 @@ async fn send_to_target(
     let messages = params
         .get("messages")
         .cloned()
-        .unwrap_or_else(|| json!([]));
+        .unwrap_or_else(|| Value::Array(Vec::new()));
 
     let mut payload = json!({
         "model": model,
@@ -509,8 +508,8 @@ async fn main() -> std::io::Result<()> {
     process::serve(move |init| {
         Ok(Box::new(LlamaCppPlugin {
             config: Arc::new(RwLock::new(Config::from_settings(&init.settings))),
-client: client.clone(),
-}))
-})
-.await
+            client: client.clone(),
+        }))
+    })
+    .await
 }
