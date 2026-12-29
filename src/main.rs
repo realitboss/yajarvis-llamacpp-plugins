@@ -365,5 +365,3 @@ async fn send_to_target(
         .and_then(|c| c.message)
         .ok_or_else(|| format!("{}: пустой ответ модели", target.tag))?;
 
-    let text = strip_thinking(msg.content.as_deref().unwrap_or(""));
-
