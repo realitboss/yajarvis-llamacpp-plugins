@@ -17,11 +17,10 @@ jobs:
         with:
           targets: aarch64-unknown-linux-musl,armv7-unknown-linux-musleabihf
 
-      - name: Setup Zig
-        uses: mlugg/setup-zig@v1
-
-      - name: Install cargo-zigbuild
-        run: cargo install --locked cargo-zigbuild
+      - name: Install Zig and cargo-zigbuild
+        run: |
+          sudo snap install zig --classic --beta
+          cargo install --locked cargo-zigbuild
 
       - name: Build for arm64
         run: |
