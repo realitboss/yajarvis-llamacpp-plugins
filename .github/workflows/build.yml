@@ -1,0 +1,47 @@
+name: Build YaJarvis Plugin
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl,armv7-unknown-linux-musleabihf
+
+      - name: Install Zig and cargo-zigbuild
+        run: |
+          sudo snap install zig --classic --beta
+          cargo install --locked cargo-zigbuild
+
+      - name: Build for arm64
+        run: |
+          cargo zigbuild --release --target aarch64-unknown-linux-musl
+          mkdir -p dist/arm64
+          cp target/aarch64-unknown-linux-musl/release/llamacpp-llm dist/arm64/
+          jq '.arch = "arm64"' plugin.json > dist/arm64/plugin.json
+          (cd dist/arm64 && zip -r ../../jarvis-plugin-arm64.zip .)
+
+      - name: Build for armv7
+        run: |
+          cargo zigbuild --release --target armv7-unknown-linux-musleabihf
+          mkdir -p dist/armv7
+          cp target/armv7-unknown-linux-musleabihf/release/llamacpp-llm dist/armv7/
+          jq '.arch = "armv7"' plugin.json > dist/armv7/plugin.json
+          (cd dist/armv7 && zip -r ../../jarvis-plugin-armv7.zip .)
+
+      - name: Upload ZIP archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: yajarvis-llamacpp-plugins
+          path: |
+            jarvis-plugin-arm64.zip
+            jarvis-plugin-armv7.zip
