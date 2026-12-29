@@ -21,6 +21,8 @@ pub struct Config {
     pub temperature: f64,
     pub max_tokens: u64,
     pub enable_tools: bool,
+    pub custom_system_prompt: String,
+    pub max_system_chars: usize,
     pub timeout_ms: u64,
 }
 
@@ -75,6 +77,11 @@ impl Config {
             .get("enable_tools")
             .and_then(Value::as_bool)
             .unwrap_or(true);
+        let custom_system_prompt = get_str("custom_system_prompt", "");
+        let max_system_chars = settings
+            .get("max_system_chars")
+            .and_then(Value::as_u64)
+            .unwrap_or(0) as usize;
         let timeout_ms = settings
             .get("timeout_ms")
             .and_then(Value::as_u64)
@@ -89,6 +96,8 @@ impl Config {
             temperature,
             max_tokens,
             enable_tools,
+            custom_system_prompt,
+            max_system_chars,
             timeout_ms,
         }
     }
@@ -162,6 +171,65 @@ fn get_last_user_text(messages: &[Value]) -> String {
         }
     }
     String::new()
+}
+
+fn truncate_chars(s: &str, max_chars: usize) -> String {
+    if max_chars == 0 || s.chars().count() <= max_chars {
+        return s.to_string();
+    }
+    s.chars().take(max_chars).collect()
+}
+
+fn prepare_messages(raw_messages: Option<&Value>, cfg: &Config) -> Value {
+    let Some(arr) = raw_messages.and_then(Value::as_array) else {
+        return Value::Array(Vec::new());
+    };
+    let has_custom = !cfg.custom_system_prompt.is_empty();
+    if !has_custom && cfg.max_system_chars == 0 {
+        return Value::Array(arr.clone());
+    }
+    let mut out = Vec::with_capacity(arr.len());
+    let mut custom_inserted = false;
+    for msg in arr {
+        if msg.get("role").and_then(Value::as_str) == Some("system") {
+            if has_custom {
+                if !custom_inserted {
+                    let mut m = msg.clone();
+                    m["content"] = Value::String(truncate_chars(
+                        &cfg.custom_system_prompt,
+                        cfg.max_system_chars,
+                    ));
+                    out.push(m);
+                    custom_inserted = true;
+                }
+            } else {
+                let mut m = msg.clone();
+                if let Some(text) = m.get("content").and_then(Value::as_str) {
+                    m["content"] = Value::String(truncate_chars(text, cfg.max_system_chars));
+                } else if let Some(blocks) = m.get("content").and_then(Value::as_array) {
+                    let joined: String = blocks
+                        .iter()
+                        .filter_map(|b| b.get("text").and_then(Value::as_str))
+                        .collect::<Vec<&str>>()
+                        .join("\n");
+                    m["content"] = Value::String(truncate_chars(&joined, cfg.max_system_chars));
+                }
+                out.push(m);
+            }
+        } else {
+            out.push(msg.clone());
+        }
+    }
+    if has_custom && !custom_inserted {
+        out.insert(
+            0,
+            json!({
+                "role": "system",
+                "content": truncate_chars(&cfg.custom_system_prompt, cfg.max_system_chars)
+            }),
+        );
+    }
+    Value::Array(out)
 }
 
 fn is_complex_query(user_text: &str, cfg: &Config) -> bool {
@@ -269,10 +337,7 @@ pub async fn send_to_target(
             .unwrap_or("default")
             .to_string()
     };
-    let messages = params
-        .get("messages")
-        .cloned()
-        .unwrap_or_else(|| Value::Array(Vec::new()));
+    let messages = prepare_messages(params.get("messages"), cfg);
     let mut payload = json!({
         "model": model,
         "messages": messages,
