@@ -192,10 +192,10 @@ fn is_complex_query(user_text: &str, cfg: &Config) -> bool {
         return true;
     }
 
-    if text.contains("```") || text.contains('\n') {
+    if text.contains("\x60\x60\x60") || text.contains('\n') {
         return true;
     }
-
+    
     let lower = text.to_lowercase();
     for kw in &cfg.complex_keywords {
         if lower.contains(kw) {
@@ -399,7 +399,6 @@ async fn send_to_target(
 
     Ok(Value::String(text))
 }
-
 impl Plugin for LlamaCppPlugin {
     fn configure(&self, settings: Map<String, Value>) {
         if let Ok(mut cfg) = self.config.write() {
