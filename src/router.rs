@@ -49,7 +49,7 @@ impl Config {
             .collect();
         let fast = Target {
             tag: "Fast",
-            url: get_str("fast_url", "http://192.168.1.100:8080")
+            url: get_str("fast_url", "http://192.168.1.100:8080/v1")
                 .trim_end_matches('/')
                 .to_string(),
             api_key: get_str("fast_api_key", ""),
@@ -227,7 +227,7 @@ pub async fn check_one_server(client: &Client, target: &Target) -> Option<String
     if target.url.is_empty() {
         return None;
     }
-    let endpoint = format!("{}/v1/models", target.url);
+    let endpoint = format!("{}/models", target.url);
     let mut req = client.get(&endpoint).timeout(Duration::from_secs(4));
     if !target.api_key.is_empty() {
         req = req.bearer_auth(&target.api_key);
@@ -288,7 +288,7 @@ pub async fn send_to_target(
             }
         }
     }
-    let endpoint = format!("{}/v1/chat/completions", target.url);
+    let endpoint = format!("{}/chat/completions", target.url);
     let mut req = client
         .post(&endpoint)
         .timeout(timeout)
