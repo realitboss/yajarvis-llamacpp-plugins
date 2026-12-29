@@ -1,0 +1,127 @@
+{
+  "id": "llamacpp-llm",
+  "name": "llama.cpp (Dual / Rust)",
+  "version": "1.1.0",
+  "description": "Нативный Rust-плагин для двух серверов/моделей llama.cpp с автовыбором по сложности и увеличенным таймаутом.",
+  "author": "custom",
+  "kind": "rust",
+  "main": "llamacpp-llm",
+  "arch": "arm64",
+  "api": 1,
+  "category": "assistant",
+  "icon": "bolt",
+  "provides": ["llm"],
+  "min_core": "0.11.0",
+  "reboot_on_update": false,
+  "settings": [
+    {
+      "key": "routing_mode",
+      "label": "Режим выбора сервера",
+      "type": "select",
+      "options": [
+        { "value": "auto", "label": "Авто: по сложности запроса + резерв" },
+        { "value": "failover", "label": "Основной (Fast) + резервный (Smart)" },
+        { "value": "fast_only", "label": "Только быстрый (Fast)" },
+        { "value": "smart_only", "label": "Только умный (Smart)" }
+      ],
+      "default": "auto"
+    },
+    {
+      "key": "complex_min_chars",
+      "label": "Порог сложного запроса (символов)",
+      "type": "number",
+      "min": 30,
+      "max": 1000,
+      "step": 10,
+      "hint": "Запросы длиннее этого значения уходят на Smart-сервер",
+      "default": 110
+    },
+    {
+      "key": "complex_keywords",
+      "label": "Слова-триггеры для Smart-сервера (через запятую)",
+      "type": "text",
+      "hint": "Если в фразе есть любое из слов, запрос пойдёт на Smart",
+      "default": "объясни, подробно, напиши, код, сравни, проанализируй, придумай, расскажи, почему, инструкция, перевод, переведи"
+    },
+    {
+      "key": "fast_url",
+      "label": "[Fast] URL сервера llama.cpp",
+      "type": "text",
+      "hint": "Например: http://192.168.1.50:8080",
+      "default": "http://192.168.1.100:8080",
+      "required": true
+    },
+    {
+      "key": "fast_api_key",
+      "label": "[Fast] API-ключ",
+      "type": "password",
+      "default": ""
+    },
+    {
+      "key": "fast_model",
+      "label": "[Fast] Имя модели",
+      "type": "text",
+      "default": "default"
+    },
+    {
+      "key": "smart_url",
+      "label": "[Smart] URL второго сервера llama.cpp",
+      "type": "text",
+      "hint": "Например: http://192.168.1.50:8081 (оставьте пустым, если сервер один)",
+      "default": ""
+    },
+    {
+      "key": "smart_api_key",
+      "label": "[Smart] API-ключ",
+      "type": "password",
+      "default": ""
+    },
+    {
+      "key": "smart_model",
+      "label": "[Smart] Имя модели",
+      "type": "text",
+      "default": "default"
+    },
+    {
+      "key": "temperature",
+      "label": "Температура генерации",
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.7
+    },
+    {
+      "key": "max_tokens",
+      "label": "Максимум токенов ответа",
+      "type": "number",
+      "min": 64,
+      "max": 4096,
+      "step": 64,
+      "default": 512
+    },
+    {
+      "key": "enable_tools",
+      "label": "Передавать инструменты Джарвиса (умный дом, музыка, таймеры)",
+      "type": "bool",
+      "hint": "Требует запуска llama-server с флагом --jinja",
+      "default": true
+    },
+    {
+      "key": "timeout_ms",
+      "label": "Общий бюджет времени на запрос (мс)",
+      "type": "number",
+      "min": 3000,
+      "max": 29000,
+      "step": 500,
+      "hint": "Для Rust-плагинов лимит ядра составляет 30 000 мс (макс. настройка 29 000 мс)",
+      "default": 28000
+    }
+  ],
+  "actions": [
+    {
+      "id": "test-connection",
+      "label": "Проверить оба сервера llama.cpp"
+    }
+  ]
+}
