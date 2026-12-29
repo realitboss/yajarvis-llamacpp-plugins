@@ -17,12 +17,13 @@ jobs:
         with:
           targets: aarch64-unknown-linux-musl,armv7-unknown-linux-musleabihf
 
-      - name: Install Zig and cargo-zigbuild
-        run: |
-          pipx install ziglang
-          cargo install --locked cargo-zigbuild
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v1
 
-      - name: Build for arm64 (Миди, Станция 2, Мини 2/3, Лайт 2, Дуо)
+      - name: Install cargo-zigbuild
+        run: cargo install --locked cargo-zigbuild
+
+      - name: Build for arm64
         run: |
           cargo zigbuild --release --target aarch64-unknown-linux-musl
           mkdir -p dist/arm64
@@ -30,7 +31,7 @@ jobs:
           jq '.arch = "arm64"' plugin.json > dist/arm64/plugin.json
           (cd dist/arm64 && zip -r ../../jarvis-plugin-arm64.zip .)
 
-      - name: Build for armv7 (Станция 1, Мини 1, Лайт 1)
+      - name: Build for armv7
         run: |
           cargo zigbuild --release --target armv7-unknown-linux-musleabihf
           mkdir -p dist/armv7
