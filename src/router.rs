@@ -172,8 +172,7 @@ fn is_complex_query(user_text: &str, cfg: &Config) -> bool {
     if text.chars().count() >= cfg.complex_min_chars {
         return true;
     }
-    if text.contains("```") || text.contains('
-') {
+    if text.contains("```") || text.contains('\n') {
         return true;
     }
     let lower = text.to_lowercase();
