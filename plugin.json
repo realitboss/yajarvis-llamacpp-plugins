@@ -19,11 +19,12 @@
       "label": "Режим выбора сервера",
       "type": "select",
       "options": [
-        { "value": "auto", "label": "Авто: по сложности запроса + резерв" },
-        { "value": "failover", "label": "Основной (Fast) + резервный (Smart)" },
-        { "value": "fast_only", "label": "Только быстрый (Fast)" },
-        { "value": "smart_only", "label": "Только умный (Smart)" }
+        "auto",
+        "failover",
+        "fast_only",
+        "smart_only"
       ],
+      "hint": "auto — по сложности + резерв; failover — Fast + резервный Smart; fast_only — только Fast; smart_only — только Smart",
       "default": "auto"
     },
     {
@@ -47,8 +48,8 @@
       "key": "fast_url",
       "label": "[Fast] URL сервера llama.cpp",
       "type": "text",
-      "hint": "Например: http://192.168.1.50:8080",
-      "default": "http://192.168.1.100:8080",
+      "hint": "Например: http://192.168.1.50:8080/v1 (или без /v1 для корневого API)",
+      "default": "http://192.168.1.100:8080/v1",
       "required": true
     },
     {
@@ -67,7 +68,7 @@
       "key": "smart_url",
       "label": "[Smart] URL второго сервера llama.cpp",
       "type": "text",
-      "hint": "Например: http://192.168.1.50:8081 (оставьте пустым, если сервер один)",
+      "hint": "Например: http://192.168.1.50:8081/v1 (оставьте пустым, если сервер один)",
       "default": ""
     },
     {
